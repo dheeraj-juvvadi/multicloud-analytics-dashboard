@@ -1,0 +1,22 @@
+{
+  "name": "nexus-api-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "upload": "node scripts/uploadToBigQuery.js",
+    "azure:generate": "node scripts/generateAzureDataset.js",
+    "azure:deploy:blob": "bash scripts/deployAzureDataset.sh",
+    "azure:sql:init": "bash scripts/importAzureDatasetToSql.sh"
+  },
+  "dependencies": {
+    "@azure/storage-blob": "^12.27.0",
+    "@google-cloud/bigquery": "^7.9.0",
+    "@google-cloud/storage": "^7.14.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0"
+  }
+}

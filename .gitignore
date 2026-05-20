@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.json
+!package.json
+!tsconfig.json
+
+# Never commit GCP service account keys
+project-*.json
+credentials.json
+*-key.json
