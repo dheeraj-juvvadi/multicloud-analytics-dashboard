@@ -41,6 +41,7 @@ function persistLastGoodSnapshot(snapshot) {
 export default function useCloudData() {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState(null);
+  const [degradedSources, setDegradedSources] = useState([]);
   const [lastSync, setLastSync] = useState(null);
 
   // Raw GCP data
@@ -132,6 +133,36 @@ export default function useCloudData() {
         console.warn('[useCloudData] Analytics engine failed, using last-known-good analytics:', analyticsErr);
       }
 
+      const sourceResults = [
+        { key: 'gcp-sales', response: salesRes },
+        { key: 'gcp-activity', response: activityRes },
+        { key: 'gcp-overview', response: overviewRes },
+        { key: 'gcp-delivery', response: deliveryRes },
+        { key: 'gcp-marketing', response: marketingRes },
+        { key: 'gcp-feedback', response: feedbackRes },
+        { key: 'gcp-customers', response: customerRes },
+        { key: 'gcp-products', response: productRes },
+        { key: 'gcp-copilot', response: copilotRes },
+        { key: 'azure-overview', response: azureOverviewRes },
+        { key: 'azure-copilot', response: azureCopilotRes },
+        { key: 'azure-telemetry', response: telemetryRes },
+      ];
+      const failedSources = sourceResults
+        .filter(({ response }) => response.status === 'rejected')
+        .map(({ key, response }) => ({
+          key,
+          message: response.reason?.message || 'Unknown source error',
+        }));
+
+      setDegradedSources(failedSources);
+
+      const criticalFailures = failedSources.filter((source) =>
+        ['gcp-sales', 'gcp-activity', 'gcp-overview'].includes(source.key));
+
+      if (criticalFailures.length === 3) {
+        throw new Error(failedSources[0].message);
+      }
+
       // Store in buffer (not in React state — no re-render)
       bufferRef.current = {
         salesRows,
@@ -159,6 +190,7 @@ export default function useCloudData() {
       console.log(`[useCloudData] 📡 Data fetched silently at ${bufferRef.current.fetchedAt.toLocaleTimeString('en-US', { hour12: false, timeZone: 'Asia/Kolkata' })} IST`);
     } catch (err) {
       console.error('[useCloudData] Silent fetch failed:', err);
+      throw err;
     }
   }, []);
 
@@ -185,7 +217,7 @@ export default function useCloudData() {
     console.log(`[useCloudData] 🖥️  UI refreshed at ${new Date().toLocaleTimeString('en-US', { hour12: false, timeZone: 'Asia/Kolkata' })} IST`);
   }, []);
 
-  // Full initial fetch — updates UI immediately on first load
+  // Full initial fetch — resolves only after the UI state is committed.
   const fetchAll = useCallback(async () => {
     setStatus('loading');
     setError(null);
@@ -197,6 +229,7 @@ export default function useCloudData() {
       setError(err.message || 'Failed to fetch data from GCP BigQuery');
       setStatus('error');
     }
+    await new Promise((resolve) => setTimeout(resolve, 0));
   }, [fetchSilent, pushToUI]);
 
   // GCP health check only (non-blocking)
@@ -263,10 +296,12 @@ export default function useCloudData() {
   return {
     status,
     error,
+    degradedSources,
     lastSync,
     gcpData,
     gcpHealth,
     analytics,
+    degradedSources,
     overview,
     azureOverview,
     deliveryData,

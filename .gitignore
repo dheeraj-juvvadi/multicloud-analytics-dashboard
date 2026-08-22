@@ -9,3 +9,4 @@ dist/
 project-*.json
 credentials.json
 *-key.json
+.vercel
