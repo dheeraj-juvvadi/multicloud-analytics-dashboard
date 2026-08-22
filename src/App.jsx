@@ -6,6 +6,8 @@ import OpportunitiesPage from './pages/OpportunitiesPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import DataSourcesPage from './pages/DataSourcesPage';
 import useCloudData from './hooks/useCloudData';
+import ErrorBoundary from './ErrorBoundary';
+import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
   const cloudData = useCloudData();
@@ -16,14 +18,17 @@ export default function App() {
 
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<DashboardPage cloudData={cloudData} />} />
-          <Route path="/opportunities" element={<OpportunitiesPage cloudData={cloudData} />} />
-          <Route path="/analytics" element={<AnalyticsPage cloudData={cloudData} />} />
-          <Route path="/sources" element={<DataSourcesPage cloudData={cloudData} />} />
-        </Routes>
-      </Layout>
+      <ErrorBoundary>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<DashboardPage cloudData={cloudData} />} />
+            <Route path="/opportunities" element={<OpportunitiesPage cloudData={cloudData} />} />
+            <Route path="/analytics" element={<AnalyticsPage cloudData={cloudData} />} />
+            <Route path="/sources" element={<DataSourcesPage cloudData={cloudData} />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Layout>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

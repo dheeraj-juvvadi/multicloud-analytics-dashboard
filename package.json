@@ -2,6 +2,11 @@
   "name": "multicloud-analytics-dashboard",
   "private": true,
   "version": "1.0.0",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dheeraj-juvvadi/multicloud-analytics-dashboard.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "concurrently -n CLIENT,SERVER -c cyan,green \"vite\" \"cd server && node --watch index.js\"",
