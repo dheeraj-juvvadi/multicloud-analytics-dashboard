@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
 import Layout from './components/layout/Layout';
 import DashboardPage from './pages/DashboardPage';
 import OpportunitiesPage from './pages/OpportunitiesPage';
@@ -8,6 +9,10 @@ import useCloudData from './hooks/useCloudData';
 
 export default function App() {
   const cloudData = useCloudData();
+
+  useEffect(() => {
+    document.documentElement.classList.add('font-sans');
+  }, []);
 
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

@@ -8,15 +8,17 @@ export default {
     extend: {
       colors: {
         'swiss': {
-          bg: '#FFFFFF',
-          fg: '#000000',
-          muted: '#F2F2F2',
-          accent: '#FF3000',
-          border: '#000000',
+          bg: '#F6EFE3',
+          fg: '#100C08',
+          muted: '#EFE4D2',
+          accent: '#FF6B4A',
+          brass: '#F4B860',
+          border: '#100C08',
         }
       },
       fontFamily: {
-        'inter': ['Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif'],
+        'sans': ['var(--font-mono)', 'IBM Plex Mono', 'ui-monospace', 'monospace'],
+        'serif': ['var(--font-display)', 'Fraunces', 'Georgia', 'serif'],
       },
       borderRadius: {
         'none': '0px',

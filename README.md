@@ -1,145 +1,85 @@
-# Multicloud Analytics Dashboard
+# Nexus Ledger Multicloud Analytics Dashboard
 
-Comprehensive analytics dashboard connecting GCP BigQuery, Azure Storage, and Google Gemini AI.
+Nexus Ledger correlates GCP commerce signals with Azure enterprise context and turns them into an operational decision surface. It provides KPI control metrics, trend analysis, forecast comparison, action audit trails, and explicit source health.
 
-## Project Structure
+## Product Capabilities
 
-```
-.
-├── src/                    # React frontend
-│   ├── components/         # UI components
-│   ├── hooks/             # Custom React hooks
-│   ├── pages/             # Page components
-│   ├── services/          # API services & configuration
-│   └── App.jsx            # Main app component
-├── server/                # Node.js backend
-│   ├── scripts/           # Utility scripts
-│   ├── data/              # Sample datasets (Azure)
-│   └── index.js           # Express server
-├── docs/                  # Documentation
-├── config/                # Configuration files
-├── .env.example           # Environment template
-└── package.json           # Dependencies
-```
+- Dashboard, opportunities, analytics, and data-source routes.
+- GCP BigQuery, Azure Blob, and AI forecast source health with latency and fallback status.
+- Partial-failure handling: one unavailable provider no longer masks the remaining live data.
+- Last-known-good local cache with retry, degraded-state messaging, and timeout-normalized API errors.
+- Forecast modal with now-versus-then metrics, signed impact chart, refresh, commit, and rollback controls.
+- Accessible modal behavior with initial focus, Escape support, focus trapping, focus restoration, and 44-pixel minimum controls.
+- Responsive sidebar collapse, scroll-safe charts, and a warm archival operations aesthetic built on Fraunces and IBM Plex Mono.
 
-## Quick Start
+## Technology
 
-### Prerequisites
-- Node.js 16+
-- GCP service account with BigQuery access
-- Google Gemini API key
-- Azure storage credentials (optional)
+- React 18, Vite, React Router, Tailwind CSS, and Recharts.
+- Express API for GCP BigQuery, Azure Blob telemetry, and Google Gemini forecast orchestration.
+- Vitest, Testing Library, and Supertest for data orchestration, interaction, and API coverage.
 
-### Installation
+## Local Development
+
+Install both workspaces:
 
 ```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/multicloud-analytics-dashboard.git
-cd multicloud-analytics-dashboard
-
-# Install dependencies
 npm install
-cd server && npm install && cd ..
-
-# Set up environment variables
-cp .env.example .env
-# Edit .env with your actual credentials
+npm install --prefix server
 ```
 
-### Development
+Start the Vite client and Express API together:
 
 ```bash
-# Start both frontend and server with hot reload
 npm run dev
-
-# Or run separately:
-npm run dev:client    # Frontend only (port 5173)
-npm run dev:server    # Server only (port 4000)
 ```
 
-### Production Build
+The client runs on `http://localhost:3000` and proxies `/api` to `http://localhost:4000`.
+
+## Quality Commands
 
 ```bash
+npm run test
 npm run build
 npm run preview
+npm start --prefix server
 ```
-
-## API Documentation
-
-See [docs/API_CONFIGURATION.md](docs/API_CONFIGURATION.md) for:
-- GCP BigQuery setup
-- Google Gemini API configuration
-- Azure Blob Storage setup
-- Security guidelines
-- Troubleshooting
-
-## Features
-
-- 📊 Real-time analytics dashboard
-- 🤖 AI-powered insights with Google Gemini
-- ☁️ Multi-cloud data integration (GCP, Azure)
-- 📈 Forecast modeling
-- 🔄 Live polling and auto-refresh
-- 💡 Correlation analysis
 
 ## Environment Variables
 
-All sensitive configuration goes in `.env` (never commit this):
+Server configuration remains private and is read by the Express API:
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `GCP_PROJECT_ID` | Google Cloud Project ID | ✅ |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Path to GCP service account key | ✅ |
-| `GEMINI_API_KEY` | Google Gemini API key | ✅ |
-| `AZURE_STORAGE_ACCOUNT` | Azure storage account name | ❌ |
-| `AZURE_STORAGE_KEY` | Azure storage key | ❌ |
-| `PORT` | Server port (default: 4000) | ❌ |
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Required for BigQuery queries | Service-account JSON path |
+| `GCP_PROJECT_ID` | Required for BigQuery queries | Google Cloud project |
+| `GEMINI_API_KEY` | Optional | Enables AI forecast generation |
+| `AZURE_STORAGE_ACCOUNT` | Optional | Azure storage account |
+| `AZURE_STORAGE_KEY` or `AZURE_STORAGE_SAS_TOKEN` | Optional | Azure Blob access |
+| `PORT` | Optional | Local API port, defaults to `4000` |
+
+The server now starts without credentials and reports disconnected source health instead of exiting immediately. BigQuery-backed endpoints return explicit failures until credentials are supplied.
+
+## Deployment Configuration
+
+The repository includes Vercel configuration for the Vite frontend and SPA rewrites:
+
+```json
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist"
+}
+```
+
+For full live API behavior, deploy `server/` separately to a Node runtime such as Render, Railway, Fly.io, Cloud Run, or Azure App Service. Then configure the deployed client with:
+
+```text
+VITE_GCP_API_BASE=https://your-api.example.com/api/gcp
+VITE_AZURE_API_BASE=https://your-api.example.com/api/azure
+```
+
+The included `vercel.json` is suitable for the frontend and static preview. It does not turn the 1,900-line Express server into individual serverless functions; a persistent Node host is the correct target for BigQuery connection pooling, Azure Blob credentials, and Gemini caching.
 
 ## Security
 
-⚠️ **Never commit `.env` or credential files to git**
-
-- Credentials are automatically excluded via `.gitignore`
-- Use cloud provider secret managers for deployments
-- Rotate API keys regularly
-- Use minimal IAM permissions
-
-## Deployment
-
-### Deploy to Cloud Run (GCP)
-
-```bash
-gcloud run deploy multicloud-dashboard \
-  --source . \
-  --runtime nodejs18 \
-  --set-env-vars GCP_PROJECT_ID=your-id,GEMINI_API_KEY=your-key
-```
-
-### Deploy to Azure App Service
-
-```bash
-az webapp up --name your-app-name --runtime "node|18-lts"
-```
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## License
-
-This project is private. See LICENSE file for details.
-
-## Support
-
-For issues and questions:
-1. Check [docs/API_CONFIGURATION.md](docs/API_CONFIGURATION.md)
-2. Review error logs in `server/telemetry/`
-3. Open an issue in the repository
-
----
-
-**Last Updated**: May 2026
+Never commit `.env`, service-account JSON, storage keys, SAS tokens, or Gemini credentials. Use the deployment platform secret manager and grant the service account only the minimum BigQuery and storage permissions required.

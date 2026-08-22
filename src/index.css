@@ -14,16 +14,33 @@
 }
 
 html {
-  font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
 }
 
+:root {
+  --paper: #f6efe3;
+  --ink: #100c08;
+  --brass: #f4b860;
+  --ember: #ff6b4a;
+}
+
+html {
+  background: var(--ink);
+}
+
 body {
-  background-color: #FFFFFF;
-  color: #000000;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(rgba(16,12,8,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16,12,8,.045) 1px, transparent 1px),
+    radial-gradient(circle at 88% -10%, rgba(244,184,96,.22), transparent 34%);
+  background-size: 28px 28px, 28px 28px, auto;
+  color: var(--ink);
   overflow-x: hidden;
+  font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
 }
 
 /* --- NOISE TEXTURE (Global Paper Feel) --- */
@@ -145,10 +162,10 @@ body::after {
 
 /* --- RECHARTS OVERRIDES --- */
 .recharts-cartesian-grid line {
-  stroke: #E5E5E5;
+  stroke: rgba(16,12,8,.08);
 }
 .recharts-text {
-  font-family: 'Inter', sans-serif !important;
+  font-family: var(--font-mono), "IBM Plex Mono", monospace !important;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;

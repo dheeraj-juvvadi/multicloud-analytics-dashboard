@@ -68,6 +68,7 @@ export default function TrendChart({
             />
             <XAxis
               dataKey="month"
+              minTickGap={18}
               tick={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', fill: '#00000040' }}
               axisLine={{ stroke: '#000', strokeWidth: 2 }}
               tickLine={false}

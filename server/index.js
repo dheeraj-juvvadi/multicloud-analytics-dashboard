@@ -46,15 +46,12 @@ const AZURE_STORAGE_SAS_TOKEN = process.env.AZURE_STORAGE_SAS_TOKEN;
 const AZURE_STORAGE_CONNECTION_STRING = process.env.AZURE_STORAGE_CONNECTION_STRING;
 const AZURE_STORAGE_REQUIRE_LIVE = String(process.env.AZURE_STORAGE_REQUIRE_LIVE || 'true').toLowerCase() !== 'false';
 
-if (!CREDENTIALS_PATH) {
-  console.error('❌  GOOGLE_APPLICATION_CREDENTIALS not set. Point it to your service account JSON.');
-  process.exit(1);
-}
-
-const bq = new BigQuery({
-  projectId: PROJECT_ID,
-  keyFilename: CREDENTIALS_PATH,
-});
+const bq = CREDENTIALS_PATH
+  ? new BigQuery({
+      projectId: PROJECT_ID,
+      keyFilename: CREDENTIALS_PATH,
+    })
+  : null;
 
 const app = express();
 app.use(cors());
@@ -821,6 +818,13 @@ app.use((req, _res, next) => {
 
 // ── Helper: run BigQuery SQL ──────────────────────
 async function query(sql) {
+  if (!bq) {
+    throw Object.assign(
+      new Error('GCP BigQuery credentials are not configured. Set GOOGLE_APPLICATION_CREDENTIALS and GCP_PROJECT_ID.'),
+      { statusCode: 503 },
+    );
+  }
+
   const candidates = [DATASET, ...DATASET_FALLBACKS.filter((name) => name !== DATASET)];
   let lastErr = null;
 
@@ -894,7 +898,7 @@ app.get('/api/gcp/activity', async (_req, res) => {
     res.json({ data });
   } catch (err) {
     console.error('[/api/gcp/activity]', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(err.statusCode || 500).json({ error: err.message });
   }
 });
 
@@ -917,7 +921,7 @@ app.get('/api/gcp/activity/summary', async (_req, res) => {
     res.json({ ...rows[0], period: 'ALL TIME' });
   } catch (err) {
     console.error('[/api/gcp/activity/summary]', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(err.statusCode || 500).json({ error: err.message });
   }
 });
 
@@ -1267,7 +1271,7 @@ app.get('/api/gcp/sales', async (_req, res) => {
     res.json({ data });
   } catch (err) {
     console.error('[/api/gcp/sales]', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(err.statusCode || 500).json({ error: err.message });
   }
 });
 
@@ -1380,7 +1384,7 @@ app.get('/api/gcp/overview', async (_req, res) => {
     });
   } catch (err) {
     console.error('[/api/gcp/overview]', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(err.statusCode || 500).json({ error: err.message });
   }
 });
 
@@ -1941,9 +1945,11 @@ if (fs.existsSync(DIST)) {
 }
 
 // ── Start ─────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`\n🔷 NEXUS API Server running on http://localhost:${PORT}`);
-  console.log(`   Project: ${PROJECT_ID}`);
-  console.log(`   Dataset: ${DATASET}`);
-  console.log(`   Credentials: ${CREDENTIALS_PATH}\n`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    console.log(`Nexus API Server running on port ${PORT}`);
+    console.log(`Cloud credentials: ${CREDENTIALS_PATH ? 'configured' : 'not configured'}`);
+  });
+}
+
+export default app;

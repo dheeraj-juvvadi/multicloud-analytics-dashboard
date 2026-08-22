@@ -15,6 +15,7 @@ export default function DashboardPage({ cloudData }) {
     status,
     error,
     analytics,
+    degradedSources,
     lastSync,
     refetch,
     overview,
@@ -61,6 +62,7 @@ export default function DashboardPage({ cloudData }) {
     { label: 'COMMITS', value: String(changeTelemetry?.summary?.committedTotal || 0) },
     { label: 'ROLLBACKS', value: String(changeTelemetry?.summary?.rollbackTotal || 0) },
   ];
+  const degradedCount = degradedSources?.length || 0;
 
   const kpis = [
     {
@@ -290,7 +292,9 @@ export default function DashboardPage({ cloudData }) {
         <div className="flex items-center gap-3">
           <div className="w-2 h-2 bg-green-500 animate-pulse-dot" />
           <span className="text-[9px] font-bold tracking-[0.2em] text-black/30 uppercase">
-            LIVE FROM GCP + AZURE — LAST SYNC: {lastSync ? lastSync.toLocaleTimeString('en-US', { hour12: false }) : '—'}
+            {degradedCount > 0
+              ? `PARTIALLY DEGRADED · ${degradedCount} SOURCES OFFLINE · LAST SYNC ${lastSync ? lastSync.toLocaleTimeString('en-US', { hour12: false }) : '—'}`
+              : `LIVE FROM GCP + AZURE · LAST SYNC ${lastSync ? lastSync.toLocaleTimeString('en-US', { hour12: false }) : '—'}`}
           </span>
         </div>
 
